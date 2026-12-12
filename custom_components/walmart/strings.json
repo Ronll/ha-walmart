@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Walmart",
+        "description": "Walmart reads delivery emails through the core IMAP integration. Choose the IMAP mailbox that receives emails from help@walmart.com, or leave it empty to listen to every IMAP mailbox.",
+        "data": {
+          "imap_entry_id": "IMAP mailbox"
+        },
+        "data_description": {
+          "imap_entry_id": "The core IMAP integration entry whose imap_content events carry your Walmart emails."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "[%key:common::config_flow::abort::already_configured_service%]",
+      "imap_not_configured": "Set up the core IMAP integration for the mailbox that receives your Walmart emails first, then add Walmart."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Walmart delivery emails",
+        "description": "Adjust which emails are recognised and how each delivery status is detected.",
+        "data": {
+          "senders": "Senders",
+          "keywords_ordered": "Ordered keywords",
+          "keywords_arriving": "Arriving keywords",
+          "keywords_on_its_way": "On its way keywords",
+          "keywords_delivered": "Delivered keywords",
+          "keywords_delayed": "Delayed keywords",
+          "keywords_canceled": "Canceled keywords",
+          "ignore_keywords": "Ignore keywords",
+          "max_age_hours": "Maximum age to announce"
+        },
+        "data_description": {
+          "senders": "Sender addresses (help@walmart.com) or domains (walmart.com) to accept.",
+          "keywords_ordered": "Subject phrases that mean \"ordered\". Matched case-insensitively against the subject text before the first colon.",
+          "keywords_arriving": "Subject phrases that mean \"arriving\". Matched case-insensitively against the subject text before the first colon.",
+          "keywords_on_its_way": "Subject phrases that mean \"on its way\". Matched case-insensitively against the subject text before the first colon.",
+          "keywords_delivered": "Subject phrases that mean \"delivered\". Matched case-insensitively against the subject text before the first colon.",
+          "keywords_delayed": "Subject phrases that mean \"delayed\". Matched case-insensitively against the subject text before the first colon.",
+          "keywords_canceled": "Subject phrases that mean \"canceled\". Matched case-insensitively against the subject text before the first colon.",
+          "ignore_keywords": "Emails whose subject headline contains any of these phrases are ignored (for example refunds).",
+          "max_age_hours": "Older emails still update the sensor but do not fire announcements."
+        }
+      }
+    },
+    "error": {
+      "no_senders": "Add at least one sender."
+    }
+  },
+  "entity": {
+    "event": {
+      "delivery": {
+        "name": "Delivery",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ordered": "Ordered",
+              "arriving": "Arriving",
+              "on_its_way": "On its way",
+              "delivered": "Delivered",
+              "delayed": "Delayed",
+              "canceled": "Canceled"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "delivery_status": {
+        "name": "Delivery status",
+        "state": {
+          "ordered": "Ordered",
+          "arriving": "Arriving",
+          "on_its_way": "On its way",
+          "delivered": "Delivered",
+          "delayed": "Delayed",
+          "canceled": "Canceled"
+        }
+      }
+    }
+  }
+}
