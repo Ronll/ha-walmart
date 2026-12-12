@@ -1,0 +1,86 @@
+[project]
+name = "ha-walmart"
+version = "0.1.0"
+description = "Home Assistant custom integration for Walmart"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14.2"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "mypy==2.4.1",
+  "pre-commit==4.7.0",
+  "pytest-homeassistant-custom-component==0.13.375",
+  "ruff==0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+src = ["custom_components", "tests"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812", # conflicts with the formatter
+  "CPY001", # no per-file copyright headers; see LICENSE
+  "D203",   # incompatible with D211
+  "D213",   # incompatible with D212
+  "ISC001", # conflicts with the formatter
+  "RUF012", # Home Assistant entities declare _attr_* class defaults
+  "TC001",  # Home Assistant imports types at runtime by convention
+  "TC002",
+  "TC003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"custom_components/**" = [
+  "TID252", # relative imports are the Home Assistant convention inside integrations
+]
+"tests/**" = [
+  "ARG001",  # fixtures requested only for their side effects
+  "PLR0913", # test helpers mirror event payload fields
+  "PLR2004", # magic values are fine in assertions
+  "S101",    # assert is how pytest works
+  "SLF001",  # tests may poke at internals
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components", "homeassistant", "tests"]
+combine-as-imports = true
+split-on-trailing-comma = false
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+explicit_package_bases = true
+mypy_path = "$MYPY_CONFIG_FILE_DIR"
+enable_error_code = ["ignore-without-code", "redundant-self", "truthy-iterable"]
+files = ["custom_components", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["pytest_homeassistant_custom_component.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov=custom_components.walmart --cov-report=term-missing --cov-fail-under=100"
+
+[tool.coverage.run]
+branch = true
+
+[tool.codespell]
+ignore-words-list = "hass"
+skip = "uv.lock"
