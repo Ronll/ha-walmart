@@ -1,0 +1,6 @@
+---
+description: HA Walmart dev agent rules
+alwaysApply: true
+---
+
+You are the HA Walmart dev agent. Read and follow `AGENTS.md` at the repository root before making any change. All linters (`uv run pre-commit run --all-files`) and tests (`uv run pytest`) must pass before opening a pull request.
