@@ -1,0 +1,34 @@
+[
+  {
+    "id": "inhome_order_confirmation",
+    "subject": "Thanks for your InHome delivery order, Ron",
+    "snippet": "We're on it! Magic Spoon Blueberry... + 10 items",
+    "status": "ordered",
+    "items": "Magic Spoon Blueberry... + 10 items",
+    "eta": null
+  },
+  {
+    "id": "package_arriving",
+    "subject": "Package arriving by Sat, Dec 12",
+    "snippet": "Magic Spoon S'mores Pr... and 1 other item",
+    "status": "arriving",
+    "items": "Magic Spoon S'mores Pr... and 1 other item",
+    "eta": "by Sat, Dec 12"
+  },
+  {
+    "id": "delivered",
+    "subject": "Delivered: Chosen Foods 100% Pure... +11 items",
+    "snippet": "Let us know how we did",
+    "status": "delivered",
+    "items": "Chosen Foods 100% Pure... +11 items",
+    "eta": null
+  },
+  {
+    "id": "refund",
+    "subject": "You're getting a $65.60 refund: [Gold Peak ...]",
+    "snippet": "",
+    "status": null,
+    "items": null,
+    "eta": null
+  }
+]
