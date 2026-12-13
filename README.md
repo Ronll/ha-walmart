@@ -1,9 +1,13 @@
 # HA Walmart
 
+<!-- ha-marketplace:exclude-start -->
+
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Tests](https://github.com/Ronll/ha-walmart/actions/workflows/tests.yml/badge.svg)](https://github.com/Ronll/ha-walmart/actions/workflows/tests.yml)
 [![Lint](https://github.com/Ronll/ha-walmart/actions/workflows/lint.yml/badge.svg)](https://github.com/Ronll/ha-walmart/actions/workflows/lint.yml)
 [![Validate](https://github.com/Ronll/ha-walmart/actions/workflows/validate.yml/badge.svg)](https://github.com/Ronll/ha-walmart/actions/workflows/validate.yml)
+
+<!-- ha-marketplace:exclude-end -->
 
 A Home Assistant custom integration for Walmart. It grows feature by feature; each feature is a separate module inside `custom_components/walmart/`.
 
@@ -47,6 +51,10 @@ Fired on the event bus once for every new, recent Walmart status email (also whe
 | `announcement`    | `Your Walmart order has been delivered.`         |
 | `config_entry_id` | ID of the Walmart config entry                   |
 
+### How data is updated
+
+Nothing is polled. Core IMAP checks the mailbox (push via IMAP IDLE, or on its own schedule) and fires `imap_content` for the newest matching email; the Walmart integration reacts to that event immediately. The sensor keeps its last value across restarts.
+
 ### How emails are classified
 
 Only the subject **headline** (the text before the first `": "`) is matched, case-insensitively, so product names such as "Delivered Fresh Bread" can never trigger a status. Ignore keywords win first, then statuses are checked in this order (first match wins):
@@ -70,6 +78,8 @@ To avoid stale announcements:
 - an email older than the current status is ignored.
 
 ## Installation
+
+Requires Home Assistant 2026.12 or newer and the core [IMAP integration](https://www.home-assistant.io/integrations/imap/).
 
 ### HACS (recommended)
 
@@ -110,7 +120,20 @@ Optional: in the IMAP entry's **Configure** dialog, enable the `text` message da
 
 ### 4. Walmart integration
 
-**Settings → Devices & services → Add integration → Walmart**, choose the IMAP mailbox from step 3 (or leave it empty to listen to all IMAP mailboxes). No YAML needed. Use **Configure** to change senders, keywords per status, ignore keywords and the maximum age to announce.
+**Settings → Devices & services → Add integration → Walmart**, choose the IMAP mailbox from step 3 (or leave it empty to listen to all IMAP mailboxes). No YAML needed.
+
+| Setup field  | Meaning                                                                               |
+| ------------ | ------------------------------------------------------------------------------------- |
+| IMAP mailbox | The core IMAP entry whose events carry your Walmart emails. Empty = every IMAP entry. |
+
+Use **Configure** to change the options, and **Reconfigure** (entry menu) to switch to another IMAP mailbox without losing the status or options.
+
+| Option                  | Default            | Meaning                                                                                 |
+| ----------------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| Senders                 | `help@walmart.com` | Addresses (exact match) or domains (domain and sub-domains) whose emails are read.      |
+| _Status_ keywords       | see table above    | Subject headline phrases per status.                                                    |
+| Ignore keywords         | see table above    | Emails whose headline contains one of these are ignored.                                |
+| Maximum age to announce | 24 h               | Older emails update the sensor but fire no event (avoids announcements after downtime). |
 
 ## Example automation: announce on a Google Cast speaker
 
@@ -158,6 +181,19 @@ actions:
 - The sensor shows the latest Walmart email across all orders; overlapping orders are not tracked separately.
 - If several Walmart emails arrive between two IMAP checks, core IMAP only reports the newest one.
 - Default keywords are English (walmart.com, US).
+
+## Troubleshooting
+
+- **Nothing happens when a Walmart email arrives.** Check that the core IMAP entry fires events: **Developer tools → Events → Listen to events** `imap_content`. If nothing shows up, fix the IMAP search/folder first. If the event shows up, check its `sender` against the **Senders** option.
+- **The email is received but the status does not change.** The subject headline matched no keyword, or matched an ignore keyword. Add a keyword in **Configure** and please report the subject (see above).
+- **No announcement after a restart.** By design: an email that was already processed, or is older than the maximum age, is not announced again.
+- **Debug logs:** add `custom_components.walmart: debug` under `logger:` `logs:`, or use **Enable debug logging** on the integration page.
+- **Diagnostics:** **Download diagnostics** on the integration entry. Subjects, item names and senders are redacted, but please check the file before you attach it to an issue.
+
+## Removal
+
+1. **Settings → Devices & services → Walmart → ⋮ → Delete.** This also removes the stored delivery status.
+2. Optionally remove the core IMAP entry, and uninstall the repository from HACS (or delete `custom_components/walmart`) and restart Home Assistant.
 
 ## Roadmap
 
