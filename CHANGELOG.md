@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- `walmart.create_cart_link` action: builds Walmart's add-to-cart link (`https://www.walmart.com/sc/cart/addToCart?items=ID_QTY,...`) from up to 12 item IDs with quantities and returns it as response data. No Walmart login and no network access. The link adds to the existing cart quantities when you open it in your browser.
+- README example automation that sends the cart link to a phone notification.
+
+### Changed
+
+- Quality scale: `action-setup`, `action-exceptions`, `docs-actions` and `exception-translations` are now done.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added
@@ -26,5 +37,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Home Assistant 2026.12.0 or newer (`hacs.json`); tested with 2026.12.2.
 
-[Unreleased]: https://github.com/Ronll/ha-walmart/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Ronll/ha-walmart/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Ronll/ha-walmart/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Ronll/ha-walmart/releases/tag/v0.1.0

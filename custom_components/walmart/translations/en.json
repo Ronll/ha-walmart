@@ -91,5 +91,30 @@
         }
       }
     }
+  },
+  "services": {
+    "create_cart_link": {
+      "name": "Create cart link",
+      "description": "Builds a Walmart add-to-cart link for the given items and returns it as response data. Opening the link in a browser signed in to Walmart adds the items on top of what is already in the cart. Home Assistant does not sign in to Walmart or contact it.",
+      "fields": {
+        "items": {
+          "name": "Items",
+          "description": "Up to 12 items, each with the Walmart item ID (the number at the end of the product page URL) and an optional quantity from 1 to 99 (default 1). Each item ID may appear only once."
+        }
+      }
+    }
+  },
+  "selector": {
+    "cart_items": {
+      "fields": {
+        "item_id": "Item ID",
+        "quantity": "Quantity"
+      }
+    }
+  },
+  "exceptions": {
+    "duplicate_item": {
+      "message": "Item {item_id} is listed more than once. List each item once with the total quantity."
+    }
   }
 }
