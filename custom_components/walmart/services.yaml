@@ -1,0 +1,24 @@
+create_cart_link:
+  fields:
+    items:
+      required: true
+      example: '[{"item_id": "10450114", "quantity": 2}, {"item_id": "10315355"}]'
+      selector:
+        object:
+          multiple: true
+          label_field: item_id
+          description_field: quantity
+          translation_key: cart_items
+          fields:
+            item_id:
+              required: true
+              selector:
+                text:
+            quantity:
+              required: false
+              default: 1
+              selector:
+                number:
+                  min: 1
+                  max: 99
+                  mode: box

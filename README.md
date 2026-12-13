@@ -14,7 +14,7 @@ A Home Assistant custom integration for Walmart. It grows feature by feature; ea
 | Feature                                         | Status     |
 | ----------------------------------------------- | ---------- |
 | Delivery status announcements (from your email) | ✅ v0.1    |
-| Add items to the Walmart cart                   | 🗺️ Planned |
+| Add-to-cart links (no Walmart login)            | ✅ v0.2    |
 | Other account actions (orders, lists, …)        | 🗺️ Planned |
 
 This is an unofficial project and is not affiliated with Walmart.
@@ -76,6 +76,57 @@ To avoid stale announcements:
 - an email that was already processed is never announced twice (core IMAP re-sends the newest email when Home Assistant starts);
 - emails older than **Maximum age to announce** (default 24 h) update the sensor but do not fire events;
 - an email older than the current status is ignored.
+
+## Cart link
+
+The `walmart.create_cart_link` action turns a list of Walmart items into Walmart's [add-to-cart link](https://walmart.io/docs/atc/v1/add-to-cart), `https://www.walmart.com/sc/cart/addToCart?items=ID_QTY,...`, and returns it as response data. Home Assistant does not sign in to Walmart, open a browser or contact Walmart at all. You open the link on your phone or computer where you are signed in to Walmart, review the cart and check out yourself.
+
+| Field              | Required | Meaning                                                                                                                     |
+| ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `items`            | yes      | List of 1 to 12 items.                                                                                                      |
+| `items[].item_id`  | yes      | The Walmart item ID: the number at the end of the product page URL, e.g. `10450114` in `walmart.com/ip/Some-Item/10450114`. |
+| `items[].quantity` | no       | 1 to 99, default 1.                                                                                                         |
+
+Response: `{"url": "https://www.walmart.com/sc/cart/addToCart?items=10450114_2,10315355_1"}`.
+
+Good to know:
+
+- The link **adds** the quantities on top of what is already in your cart; it does not set or remove anything. Opening it twice adds the items twice.
+- If you are signed out, Walmart puts the items in a guest cart, which joins your account cart when you sign in.
+- If you have a placed order that can still be changed, Walmart may add new items to that order.
+- Each item ID may appear only once (combine the quantity instead). Invalid input fails the action with an error, and no link is created.
+- Availability and price depend on the store and address chosen in your Walmart account.
+
+### Example automation: send a cart link to your phone
+
+Replace the item IDs with your own and `notify.mobile_app_my_phone` with your phone's notify action. Tapping the notification (or the button) opens the link.
+
+```yaml
+alias: Send the Walmart restock cart link
+triggers:
+  - trigger: state
+    entity_id: input_button.walmart_restock
+    not_from: unavailable
+actions:
+  - action: walmart.create_cart_link
+    data:
+      items:
+        - item_id: "10450114"
+          quantity: 2
+        - item_id: "10315355"
+    response_variable: cart
+  - action: notify.mobile_app_my_phone
+    data:
+      title: Walmart
+      message: Tap to add your restock items to the Walmart cart.
+      data:
+        url: "{{ cart.url }}" # iOS
+        clickAction: "{{ cart.url }}" # Android
+        actions:
+          - action: URI
+            title: Open cart link
+            uri: "{{ cart.url }}"
+```
 
 ## Installation
 
@@ -181,6 +232,7 @@ actions:
 - The sensor shows the latest Walmart email across all orders; overlapping orders are not tracked separately.
 - If several Walmart emails arrive between two IMAP checks, core IMAP only reports the newest one.
 - Default keywords are English (walmart.com, US).
+- Cart links only add items. Home Assistant cannot read your cart, check what was added, or remove items. Finding item IDs is up to you.
 
 ## Troubleshooting
 
@@ -188,6 +240,7 @@ actions:
 - **The email is received but the status does not change.** The subject headline matched no keyword, or matched an ignore keyword. Add a keyword in **Configure** and please report the subject (see above).
 - **No announcement after a restart.** By design: an email that was already processed, or is older than the maximum age, is not announced again.
 - **Debug logs:** add `custom_components.walmart: debug` under `logger:` `logs:`, or use **Enable debug logging** on the integration page.
+- **Cart link adds nothing.** Open the link in the browser where you are signed in to Walmart, check the item IDs on their product pages, and look for a Walmart "Robot or human?" check, which you clear in the browser yourself.
 - **Diagnostics:** **Download diagnostics** on the integration entry. Subjects, item names and senders are redacted, but please check the file before you attach it to an issue.
 
 ## Removal
@@ -197,8 +250,8 @@ actions:
 
 ## Roadmap
 
-- Add items to the Walmart cart (for example from a shopping list or a voice command).
-- Further account actions, each as its own feature module.
+- Build cart links from a shopping list or a voice command.
+- Further account actions, each as its own feature module. Walmart has no public account API, so these are on hold. See [AGENTS.md](AGENTS.md) for the design rules.
 
 ## Development
 

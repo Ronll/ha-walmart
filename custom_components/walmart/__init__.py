@@ -2,14 +2,24 @@
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.typing import ConfigType
 
-from .const import CONF_IMAP_ENTRY_ID, LOGGER
+from .cart import async_setup_services as async_setup_cart_services
+from .const import CONF_IMAP_ENTRY_ID, DOMAIN, LOGGER
 from .delivery import DeliveryOptions, DeliveryTracker
 from .delivery.tracker import STORAGE_VERSION, StoredData, storage_key
 from .models import WalmartConfigEntry, WalmartData
 
 PLATFORMS: list[Platform] = [Platform.EVENT, Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # noqa: ARG001
+    """Register the integration's actions (once, not per config entry)."""
+    async_setup_cart_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WalmartConfigEntry) -> None:

@@ -18,5 +18,10 @@
         }
       }
     }
+  },
+  "services": {
+    "create_cart_link": {
+      "service": "mdi:cart-plus"
+    }
   }
 }
