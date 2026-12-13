@@ -61,7 +61,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
 def _async_create_cart_link(call: ServiceCall) -> ServiceResponse:
     """Return the add-to-cart URL for the requested items."""
     items = [
-        CartItem(item[ATTR_ITEM_ID], item[ATTR_QUANTITY]) for item in call.data[ATTR_ITEMS]
+        CartItem(item[ATTR_ITEM_ID], item[ATTR_QUANTITY])
+        for item in call.data[ATTR_ITEMS]
     ]
     try:
         url = build_cart_link(items)

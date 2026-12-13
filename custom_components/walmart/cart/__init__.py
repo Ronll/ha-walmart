@@ -6,6 +6,6 @@ from .services import async_setup_services
 __all__ = [
     "CartItem",
     "DuplicateItemError",
-    "build_cart_link",
     "async_setup_services",
+    "build_cart_link",
 ]

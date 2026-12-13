@@ -1,15 +1,10 @@
 """Tests for the walmart.create_cart_link action."""
 
-from typing import Any
-
 import probatio
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.walmart.cart.const import (
-    MAX_ITEMS,
-    SERVICE_CREATE_CART_LINK,
-)
+from custom_components.walmart.cart.const import MAX_ITEMS, SERVICE_CREATE_CART_LINK
 from custom_components.walmart.const import DOMAIN
 from homeassistant.core import HomeAssistant, ServiceResponse
 from homeassistant.exceptions import ServiceValidationError
@@ -17,7 +12,7 @@ from homeassistant.exceptions import ServiceValidationError
 URL = "https://www.walmart.com/sc/cart/addToCart?items="
 
 
-async def _call(hass: HomeAssistant, items: Any) -> ServiceResponse:
+async def _call(hass: HomeAssistant, items: object) -> ServiceResponse:
     return await hass.services.async_call(
         DOMAIN,
         SERVICE_CREATE_CART_LINK,
@@ -68,7 +63,7 @@ async def test_maximum_items(hass: HomeAssistant) -> None:
         ),
     ],
 )
-async def test_invalid_input(hass: HomeAssistant, items: Any) -> None:
+async def test_invalid_input(hass: HomeAssistant, items: object) -> None:
     """Invalid input is rejected by the schema before a link is built."""
     with pytest.raises(probatio.Invalid):
         await _call(hass, items)
