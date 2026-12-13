@@ -1,8 +1,10 @@
 {
   "domain": "walmart",
   "name": "Walmart",
+  "categories": ["productivity_information.shopping_groceries"],
   "codeowners": ["@Ronll"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "documentation": "https://github.com/Ronll/ha-walmart",
   "integration_type": "service",
   "iot_class": "cloud_push",

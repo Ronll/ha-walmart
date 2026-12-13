@@ -1,15 +1,10 @@
 """Tests for the IMAP event driven delivery tracker and its entities."""
 
-from __future__ import annotations
-
 from datetime import timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_capture_events,
-)
+from pytest_homeassistant.common import MockConfigEntry, async_capture_events
 
 from custom_components.walmart.const import EVENT_IMAP_CONTENT
 from custom_components.walmart.delivery import EVENT_DELIVERY_STATUS_CHANGED

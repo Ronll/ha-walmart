@@ -1,7 +1,5 @@
 """Listen for core IMAP events and turn Walmart emails into delivery updates."""
 
-from __future__ import annotations
-
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import datetime, timedelta
@@ -63,6 +61,11 @@ class DeliveryTracker:
         self._store: Store[StoredData] = Store(
             hass, STORAGE_VERSION, storage_key(entry_id)
         )
+
+    @property
+    def processed_count(self) -> int:
+        """Return how many recent emails are remembered for deduplication."""
+        return len(self._seen)
 
     async def async_load(self) -> None:
         """Restore the last update and the already processed emails."""

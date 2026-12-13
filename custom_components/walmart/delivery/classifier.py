@@ -1,7 +1,5 @@
 """Pure, Home Assistant independent classification of Walmart email subjects."""
 
-from __future__ import annotations
-
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime

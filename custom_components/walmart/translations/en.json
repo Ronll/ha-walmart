@@ -10,10 +10,20 @@
         "data_description": {
           "imap_entry_id": "The core IMAP integration entry whose imap_content events carry your Walmart emails."
         }
+      },
+      "reconfigure": {
+        "title": "Change the IMAP mailbox",
+        "description": "Choose the core IMAP mailbox that receives emails from help@walmart.com, or leave it empty to listen to every IMAP mailbox. The delivery status and options are kept.",
+        "data": {
+          "imap_entry_id": "IMAP mailbox"
+        },
+        "data_description": {
+          "imap_entry_id": "The core IMAP integration entry whose imap_content events carry your Walmart emails."
+        }
       }
     },
     "abort": {
-      "already_configured": "Service is already configured",
+      "already_configured": "Walmart is already set up for this IMAP mailbox.",
       "imap_not_configured": "Set up the core IMAP integration for the mailbox that receives your Walmart emails first, then add Walmart."
     }
   },

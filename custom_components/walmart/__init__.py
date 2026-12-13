@@ -1,12 +1,10 @@
 """The Walmart integration."""
 
-from __future__ import annotations
-
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_IMAP_ENTRY_ID
+from .const import CONF_IMAP_ENTRY_ID, LOGGER
 from .delivery import DeliveryOptions, DeliveryTracker
 from .delivery.tracker import STORAGE_VERSION, StoredData, storage_key
 from .models import WalmartConfigEntry, WalmartData
@@ -14,7 +12,7 @@ from .models import WalmartConfigEntry, WalmartData
 PLATFORMS: list[Platform] = [Platform.EVENT, Platform.SENSOR]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: WalmartConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: WalmartConfigEntry) -> None:
     """Set up Walmart from a config entry."""
     delivery = DeliveryTracker(
         hass,
@@ -26,12 +24,35 @@ async def async_setup_entry(hass: HomeAssistant, entry: WalmartConfigEntry) -> b
     entry.async_on_unload(delivery.async_start())
     entry.runtime_data = WalmartData(delivery=delivery)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: WalmartConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: WalmartConfigEntry) -> None:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: WalmartConfigEntry) -> None:  # noqa: ARG001
+    """Migrate an old config entry to the current config flow version.
+
+    Version 1.1 is the first version, so there is nothing to migrate yet. When
+    the shape of ``entry.data`` or ``entry.options`` changes, bump
+    ``VERSION`` (breaking) or ``MINOR_VERSION`` (additive) in the config flow
+    and add one guarded step per version here, for example::
+
+        if entry.version == 1 and entry.minor_version < 2:
+            hass.config_entries.async_update_entry(
+                entry, options={**entry.options, "new_key": DEFAULT}, minor_version=2
+            )
+
+    Leave entries with an unknown (newer) minor version alone. Raise
+    ``ConfigEntryNotReady`` to retry later or ``ConfigEntryError`` to fail.
+    """
+    LOGGER.debug(
+        "Config entry %s is at version %s.%s; no migration needed",
+        entry.entry_id,
+        entry.version,
+        entry.minor_version,
+    )
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: WalmartConfigEntry) -> None:

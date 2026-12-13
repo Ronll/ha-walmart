@@ -1,8 +1,9 @@
 """Tests for the Walmart config and options flows."""
 
-from __future__ import annotations
+# FlowResult is a total=False TypedDict; reading its keys is how HA tests work.
+# pyright: reportTypedDictNotRequiredAccess=false
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.walmart.config_flow import ALL_MAILBOXES
 from custom_components.walmart.const import CONF_IMAP_ENTRY_ID, DOMAIN, IMAP_DOMAIN
@@ -102,3 +103,65 @@ async def test_options_flow(
     assert entry.options[CONF_MAX_AGE_HOURS] == 12
     tracker = entry.runtime_data.delivery
     assert tracker.options.keywords[DeliveryStatus.ON_ITS_WAY] == ("en route",)
+
+
+async def test_reconfigure_flow(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    imap_entry: MockConfigEntry,
+) -> None:
+    """Reconfigure points the entry at another mailbox and keeps the options."""
+    entry = setup_integration
+    other_imap = MockConfigEntry(domain=IMAP_DOMAIN, title="other@example.com")
+    other_imap.add_to_hass(hass)
+
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+
+    # Keeping the same mailbox does not conflict with the entry itself.
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_IMAP_ENTRY_ID: imap_entry.entry_id}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_IMAP_ENTRY_ID: other_imap.entry_id}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.unique_id == other_imap.entry_id
+    assert entry.title == "Walmart (other@example.com)"
+    assert entry.data == {CONF_IMAP_ENTRY_ID: other_imap.entry_id}
+    assert entry.options == DeliveryOptions().as_mapping()
+    assert entry.runtime_data.delivery.imap_entry_id == other_imap.entry_id
+
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.unique_id == ALL_MAILBOXES
+    assert entry.title == "Walmart"
+    assert entry.runtime_data.delivery.imap_entry_id is None
+
+
+async def test_reconfigure_to_mailbox_in_use(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+) -> None:
+    """Reconfigure refuses a mailbox that another Walmart entry already uses."""
+    MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=ALL_MAILBOXES,
+        data={CONF_IMAP_ENTRY_ID: None},
+    ).add_to_hass(hass)
+
+    result = await setup_integration.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert setup_integration.unique_id != ALL_MAILBOXES

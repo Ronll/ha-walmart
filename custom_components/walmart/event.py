@@ -1,6 +1,6 @@
 """Event platform for Walmart."""
 
-from __future__ import annotations
+from typing import override
 
 from homeassistant.components.event import EventEntity
 from homeassistant.core import HomeAssistant, callback
@@ -32,6 +32,7 @@ class DeliveryEvent(WalmartEntity, EventEntity):
         super().__init__(entry, "delivery")
         self._tracker = tracker
 
+    @override
     async def async_added_to_hass(self) -> None:
         """Subscribe to tracker updates."""
         await super().async_added_to_hass()

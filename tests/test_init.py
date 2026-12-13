@@ -1,12 +1,15 @@
 """Tests for setting up and removing the Walmart integration."""
 
-from __future__ import annotations
-
 from typing import Any
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.walmart.const import EVENT_IMAP_CONTENT
+from custom_components.walmart.const import (
+    CONF_IMAP_ENTRY_ID,
+    DOMAIN,
+    EVENT_IMAP_CONTENT,
+)
+from custom_components.walmart.delivery import DeliveryOptions
 from custom_components.walmart.delivery.tracker import storage_key
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -42,3 +45,22 @@ async def test_setup_unload_remove(
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert storage_key(entry.entry_id) not in hass_storage
+
+
+async def test_newer_minor_version_sets_up_unchanged(
+    hass: HomeAssistant, imap_entry: MockConfigEntry
+) -> None:
+    """An entry from a newer minor version (downgrade) is left as it is."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=imap_entry.entry_id,
+        data={CONF_IMAP_ENTRY_ID: imap_entry.entry_id},
+        options=DeliveryOptions().as_mapping(),
+        version=1,
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert (entry.version, entry.minor_version) == (1, 2)

@@ -1,7 +1,5 @@
 """Shared fixtures for the Walmart tests."""
 
-from __future__ import annotations
-
 from datetime import datetime
 import json
 from pathlib import Path
@@ -9,7 +7,7 @@ from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.walmart.const import CONF_IMAP_ENTRY_ID, DOMAIN, IMAP_DOMAIN
 from custom_components.walmart.delivery import DeliveryOptions
@@ -34,11 +32,6 @@ def email_by_id(email_id: str) -> dict[str, Any]:
     return next(email for email in load_emails() if email["id"] == email_id)
 
 
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Enable loading custom integrations in every test."""
-
-
 @pytest.fixture
 def frozen_now(freezer: FrozenDateTimeFactory) -> FrozenDateTimeFactory:
     """Freeze time at :data:`NOW`."""
@@ -49,7 +42,9 @@ def frozen_now(freezer: FrozenDateTimeFactory) -> FrozenDateTimeFactory:
 @pytest.fixture
 def imap_entry(hass: HomeAssistant) -> MockConfigEntry:
     """Return a (not loaded) core IMAP config entry."""
-    entry = MockConfigEntry(domain=IMAP_DOMAIN, title="me@example.com")
+    entry = MockConfigEntry(
+        domain=IMAP_DOMAIN, entry_id="imap_entry_1", title="me@example.com"
+    )
     entry.add_to_hass(hass)
     return entry
 

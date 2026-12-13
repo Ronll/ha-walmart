@@ -1,7 +1,5 @@
 """Runtime data of a Walmart config entry."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry

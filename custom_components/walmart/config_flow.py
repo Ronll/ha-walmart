@@ -1,12 +1,11 @@
 """Config flow for Walmart."""
 
-from __future__ import annotations
-
-from typing import Any
+from typing import Any, override
 
 import probatio
 
 from homeassistant.config_entries import (
+    ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlowWithReload,
@@ -63,8 +62,12 @@ OPTIONS_SCHEMA = probatio.Schema(
 class WalmartConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Walmart."""
 
+    # Bump VERSION for breaking and MINOR_VERSION for additive changes to the
+    # entry data or options, and migrate in __init__.async_migrate_entry.
     VERSION = 1
+    MINOR_VERSION = 1
 
+    @override
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -77,17 +80,54 @@ class WalmartConfigFlow(ConfigFlow, domain=DOMAIN):
             imap_entry_id: str | None = user_input.get(CONF_IMAP_ENTRY_ID)
             await self.async_set_unique_id(imap_entry_id or ALL_MAILBOXES)
             self._abort_if_unique_id_configured()
-            imap_entry = (
-                self.hass.config_entries.async_get_entry(imap_entry_id)
-                if imap_entry_id
-                else None
-            )
             return self.async_create_entry(
-                title=f"{NAME} ({imap_entry.title})" if imap_entry else NAME,
+                title=self._title(imap_entry_id),
                 data={CONF_IMAP_ENTRY_ID: imap_entry_id},
                 options=DeliveryOptions().as_mapping(),
             )
 
+        return self.async_show_form(
+            step_id="user", data_schema=self._mailbox_schema(imap_entries)
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Point an existing entry at another IMAP mailbox."""
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            imap_entry_id: str | None = user_input.get(CONF_IMAP_ENTRY_ID)
+            unique_id = imap_entry_id or ALL_MAILBOXES
+            if any(
+                other.unique_id == unique_id and other.entry_id != entry.entry_id
+                for other in self._async_current_entries(include_ignore=False)
+            ):
+                return self.async_abort(reason="already_configured")
+            return self.async_update_reload_and_abort(
+                entry,
+                unique_id=unique_id,
+                title=self._title(imap_entry_id),
+                data={CONF_IMAP_ENTRY_ID: imap_entry_id},
+            )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                self._mailbox_schema([]), entry.data
+            ),
+        )
+
+    def _title(self, imap_entry_id: str | None) -> str:
+        """Return the entry title for the chosen IMAP mailbox."""
+        imap_entry = (
+            self.hass.config_entries.async_get_entry(imap_entry_id)
+            if imap_entry_id
+            else None
+        )
+        return f"{NAME} ({imap_entry.title})" if imap_entry else NAME
+
+    def _mailbox_schema(self, imap_entries: list[ConfigEntry]) -> probatio.Schema:
+        """Return the mailbox form, suggesting the only IMAP entry if there is one."""
         schema = probatio.Schema(
             {
                 probatio.Optional(CONF_IMAP_ENTRY_ID): ConfigEntrySelector(
@@ -99,11 +139,12 @@ class WalmartConfigFlow(ConfigFlow, domain=DOMAIN):
             schema = self.add_suggested_values_to_schema(
                 schema, {CONF_IMAP_ENTRY_ID: imap_entries[0].entry_id}
             )
-        return self.async_show_form(step_id="user", data_schema=schema)
+        return schema
 
+    @override
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: WalmartConfigEntry) -> WalmartOptionsFlow:  # noqa: ARG004
+    def async_get_options_flow(config_entry: WalmartConfigEntry) -> WalmartOptionsFlow:
         """Return the options flow."""
         return WalmartOptionsFlow()
 
