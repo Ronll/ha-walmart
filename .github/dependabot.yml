@@ -1,0 +1,28 @@
+# Keep actions, Python dev dependencies and pre-commit hooks current. A short
+# cooldown skips releases that are pulled again within days (supply chain).
+# Bumps of homeassistant / pytest-homeassistant also need the pins in
+# .pre-commit-config.yaml and possibly hacs.json updated (check-versions fails
+# until they agree).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      dev-dependencies:
+        patterns: ["*"]
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

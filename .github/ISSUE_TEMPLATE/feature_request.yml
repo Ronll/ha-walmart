@@ -1,0 +1,10 @@
+name: Feature request
+description: Suggest a new Walmart feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like Home Assistant to do with Walmart?
+    validations:
+      required: true

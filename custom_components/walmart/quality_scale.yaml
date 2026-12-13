@@ -1,0 +1,128 @@
+# Integration Quality Scale self-assessment. Custom integrations are not
+# graded; this tracks every rule so regressions are visible in review.
+# Rules: https://developers.home-assistant.io/docs/core/integration-quality-scale/
+# Target: all Bronze; Silver unloading, parallel updates and coverage; Gold
+# diagnostics, translations, entity category/device class and reconfigure;
+# Platinum strict typing.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration does not register actions yet.
+  appropriate-polling:
+    status: exempt
+    comment: Event driven (core IMAP imap_content events); nothing is polled.
+  brands: done
+  common-modules:
+    status: done
+    comment: >-
+      Base entity in entity.py. There is no coordinator; the event-driven
+      DeliveryTracker lives in the delivery feature module.
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency:
+    status: done
+    comment: No requirements; only core Home Assistant is used.
+  docs-actions:
+    status: exempt
+    comment: The integration does not register actions yet.
+  docs-conditions:
+    status: exempt
+    comment: The integration does not provide conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: >-
+      The integration does not provide trigger platforms. The bus event and
+      event entity are documented in the README.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure:
+    status: exempt
+    comment: >-
+      There is no connection to test. The config flow aborts when no core
+      IMAP entry exists; the IMAP connection belongs to core IMAP.
+  test-before-setup:
+    status: exempt
+    comment: Setup only loads local storage and subscribes to bus events.
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The integration does not register actions yet.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: exempt
+    comment: >-
+      Entities show the last classified email, which stays valid while the
+      mailbox is unreachable. Core IMAP reports its own connection state.
+  integration-owner: done
+  log-when-unavailable:
+    status: exempt
+    comment: Nothing to connect to; core IMAP logs its own connection state.
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: No credentials; core IMAP owns the mailbox login.
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: An email-based service; there is nothing to discover.
+  discovery-update-info:
+    status: exempt
+    comment: An email-based service; there is nothing to discover.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: A service integration without physical devices.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: One service device per config entry, created at setup.
+  entity-category:
+    status: done
+    comment: Both entities are primary entities, so no category is set.
+  entity-device-class:
+    status: done
+    comment: >-
+      The status sensor uses SensorDeviceClass.ENUM. No event device class
+      fits a delivery update.
+  entity-disabled-by-default:
+    status: exempt
+    comment: Both entities are the main purpose of the integration.
+  entity-translations: done
+  exception-translations:
+    status: exempt
+    comment: The integration raises no user-facing exceptions of its own.
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: todo
+    comment: Raise a repair issue when the selected core IMAP entry is removed.
+  stale-devices:
+    status: exempt
+    comment: The single service device is removed together with its entry.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No third-party dependency.
+  inject-websession:
+    status: exempt
+    comment: The integration makes no HTTP requests.
+  strict-typing: done

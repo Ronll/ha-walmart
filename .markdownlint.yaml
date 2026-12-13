@@ -1,0 +1,5 @@
+default: true
+MD013: false # line length is handled by prettier's proseWrap
+MD024:
+  siblings_only: true # CHANGELOG repeats "Added" headings per release
+MD041: false # PR template starts without a top-level heading

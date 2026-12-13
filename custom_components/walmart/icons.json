@@ -1,0 +1,22 @@
+{
+  "entity": {
+    "event": {
+      "delivery": {
+        "default": "mdi:truck-delivery"
+      }
+    },
+    "sensor": {
+      "delivery_status": {
+        "default": "mdi:package-variant-closed",
+        "state": {
+          "ordered": "mdi:cart-check",
+          "arriving": "mdi:calendar-clock",
+          "on_its_way": "mdi:truck-fast",
+          "delivered": "mdi:package-variant-closed-check",
+          "delayed": "mdi:truck-alert",
+          "canceled": "mdi:cancel"
+        }
+      }
+    }
+  }
+}

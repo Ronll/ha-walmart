@@ -1,0 +1,48 @@
+name: Release
+
+# Publishes the GitHub release that HACS installs. The tag, manifest.json
+# version, pyproject.toml version and CHANGELOG.md section must all agree.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions: {}
+
+jobs:
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check tag, manifest, pyproject and changelog versions agree
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 scripts/check_versions.py --tag "${TAG}"
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          awk -v v="${version}" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found && /^\[[^]]+\]: / { next }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md
+      - name: Zip integration
+        working-directory: custom_components/walmart
+        run: zip -r "${GITHUB_WORKSPACE}/walmart.zip" . -x '__pycache__/*'
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: >-
+          gh release create "${TAG}" walmart.zip
+          --verify-tag
+          --title "${TAG}"
+          --notes-file release-notes.md

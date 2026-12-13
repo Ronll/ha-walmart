@@ -1,0 +1,129 @@
+[project]
+name = "ha-walmart"
+version = "0.1.0"
+description = "Home Assistant custom integration for Walmart"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14.2"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "basedpyright==1.40.2",
+  "homeassistant==2026.12.2",
+  "mypy==2.4.1",
+  "pre-commit==4.7.0",
+  "pytest-cov==7.1.0",
+  "pytest-homeassistant==2026.12.2",
+  "ruff==0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+src = ["custom_components", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812", # conflicts with the formatter
+  "CPY001", # no per-file copyright headers; see LICENSE
+  "D203",   # incompatible with D211
+  "D213",   # incompatible with D212
+  "ISC001", # conflicts with the formatter
+  "RUF012", # Home Assistant entities declare _attr_* class defaults
+  "TC001",  # Home Assistant imports types at runtime by convention
+  "TC002",
+  "TC003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"custom_components/**" = [
+  "TID252", # relative imports are the Home Assistant convention inside integrations
+]
+"scripts/**" = [
+  "INP001", # standalone scripts, not a package
+]
+"tests/**" = [
+  "ARG001",  # fixtures requested only for their side effects
+  "PLR0913", # test helpers mirror event payload fields
+  "PLR2004", # magic values are fine in assertions
+  "S101",    # assert is how pytest works
+  "SLF001",  # tests may poke at internals
+]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"__future__.annotations".msg = "Not needed: Home Assistant requires Python 3.14+"
+"voluptuous".msg = "Use probatio (Home Assistant 2026.9+); voluptuous is only an alias"
+"pytest_homeassistant_custom_component".msg = "Use pytest_homeassistant (the official package)"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components", "homeassistant", "tests"]
+combine-as-imports = true
+split-on-trailing-comma = false
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+explicit_package_bases = true
+mypy_path = "$MYPY_CONFIG_FILE_DIR"
+warn_unused_configs = true
+enable_error_code = [
+  "deprecated",
+  "explicit-override",
+  "ignore-without-code",
+  "redundant-self",
+  "truthy-bool",
+  "truthy-iterable",
+]
+files = ["custom_components", "scripts", "tests"]
+
+[[tool.mypy.overrides]]
+# pytest-homeassistant is annotated but ships no py.typed marker (2026.12.2);
+# analyse it anyway instead of silently treating its helpers as Any.
+module = ["pytest_homeassistant.*"]
+follow_untyped_imports = true
+
+[tool.basedpyright]
+# Second type checker next to mypy (the gate, as in Home Assistant core).
+# "strict" was evaluated and rejected: nearly all of its findings are Unknown
+# types inside Home Assistant's own APIs (Selector, async_redact_data, ...).
+# Two standard-mode rules clash with Home Assistant patterns and are disabled
+# narrowly where they occur:
+# - reportTypedDictNotRequiredAccess: flow tests read result["type"] from the
+#   total=False FlowResult TypedDict (file-level comment in those tests).
+# - reportIncompatibleVariableOverride: entities override cached_property
+#   attributes with @property (line-level ignores).
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+include = ["custom_components", "scripts", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+# Settings recommended by pytest-homeassistant; "-p no:respx" lets Home
+# Assistant install its httpx alias before respx is imported.
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-p no:respx --cov=custom_components.walmart --cov-report=term-missing --cov-fail-under=100"
+
+[tool.coverage.run]
+branch = true
+
+[tool.codespell]
+ignore-words-list = "hass"
+skip = "uv.lock"

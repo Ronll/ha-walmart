@@ -1,0 +1,75 @@
+# serializer version: 1
+# name: test_diagnostics
+  dict({
+    'delivery': dict({
+      'announcement': 'Your Walmart order has been delivered.',
+      'last_update': dict({
+        'eta': None,
+        'items': '**REDACTED**',
+        'received': '2026-12-12T15:00:00+00:00',
+        'status': 'delivered',
+        'subject': '**REDACTED**',
+      }),
+      'listens_to_all_mailboxes': False,
+      'processed_emails': 1,
+    }),
+    'entry': dict({
+      'data': dict({
+        'imap_entry_id': 'imap_entry_1',
+      }),
+      'minor_version': 1,
+      'options': dict({
+        'ignore_keywords': list([
+          'refund',
+          'return',
+          'survey',
+          'review',
+          'feedback',
+          'receipt',
+        ]),
+        'keywords_arriving': list([
+          'arriving',
+          'arrives',
+          'shipped',
+          'delivery scheduled',
+        ]),
+        'keywords_canceled': list([
+          'canceled',
+          'cancelled',
+          'cancellation',
+        ]),
+        'keywords_delayed': list([
+          'delayed',
+          'delay',
+          'running late',
+          "couldn't deliver",
+          'unable to deliver',
+          'undelivered',
+        ]),
+        'keywords_delivered': list([
+          'delivered',
+        ]),
+        'keywords_on_its_way': list([
+          'on its way',
+          "on it's way",
+          'on the way',
+          'out for delivery',
+          'heading your way',
+          'driver',
+          'almost there',
+          'nearby',
+        ]),
+        'keywords_ordered': list([
+          'thanks for your',
+          'order received',
+          'order confirmed',
+          'order placed',
+          'we got your order',
+        ]),
+        'max_age_hours': 24,
+        'senders': '**REDACTED**',
+      }),
+      'version': 1,
+    }),
+  })
+# ---

@@ -1,0 +1,24 @@
+name: New Walmart email pattern
+description: A Walmart delivery email that is not recognised (or recognised wrongly)
+labels: [email-pattern]
+body:
+  - type: input
+    id: subject
+    attributes:
+      label: Email subject
+      description: Remove your name and any other personal data.
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Expected status
+      options:
+        [ordered, arriving, on_its_way, delivered, delayed, canceled, ignore]
+    validations:
+      required: true
+  - type: input
+    id: sender
+    attributes:
+      label: Sender address
+      placeholder: help@walmart.com
