@@ -37,7 +37,7 @@ repos:
         pass_filenames: false
         files: ^(custom_components|tests|scripts)/.*\.py$|^pyproject\.toml$
         additional_dependencies:
-          - homeassistant==2026.12.2
+          - homeassistant==2026.12.3
           - pytest-homeassistant==2026.12.2
   - repo: local
     hooks:
